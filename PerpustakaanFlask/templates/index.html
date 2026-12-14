@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Library</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <div>
+            <p class="subtitle">PERSONAL LIBRARY MANAGEMENT</p>
+            <h1>📚 Book Library</h1>
+            <p class="description">
+                Kelola koleksi buku favoritmu dengan mudah.
+            </p>
+        </div>
+
+        <a href="{{ url_for('add') }}" class="btn primary">
+            + Tambah Buku
+        </a>
+    </header>
+
+
+    <!-- Notifikasi -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+
+    <!-- Statistik -->
+    <div class="stats">
+        <div class="stat-card">
+            <div class="stat-icon">📖</div>
+            <div>
+                <p>Total Koleksi</p>
+                <h2>{{ total }}</h2>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">🔍</div>
+            <div>
+                <p>Hasil Ditampilkan</p>
+                <h2>{{ books|length }}</h2>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Pencarian -->
+    <section class="search-section">
+        <h2>Daftar Koleksi Buku</h2>
+
+        <form action="{{ url_for('index') }}" method="GET"
+              class="search-form">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Cari judul atau nama penulis..."
+                value="{{ keyword }}"
+            >
+
+            <button type="submit" class="btn primary">
+                Cari
+            </button>
+
+            {% if keyword %}
+                <a href="{{ url_for('index') }}" class="btn secondary">
+                    Reset
+                </a>
+            {% endif %}
+
+        </form>
+    </section>
+
+
+    <!-- Daftar Buku -->
+    <div class="card-list">
+
+        {% for b in books %}
+
+        <div class="book-card">
+
+            <div class="book-cover">
+                📕
+            </div>
+
+            <div class="book-info">
+                <span class="book-label">KOLEKSI BUKU</span>
+
+                <h3>{{ b.judul }}</h3>
+
+                <p>✍️ {{ b.penulis }}</p>
+
+                <div class="card-actions">
+
+                    <a href="{{ url_for('edit', id=b.id) }}"
+                       class="btn edit">
+                        Edit
+                    </a>
+
+                    <form action="{{ url_for('delete', id=b.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Yakin ingin menghapus buku ini?')">
+
+                        <button type="submit" class="btn danger">
+                            Hapus
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            <div>📚</div>
+            <h3>Buku belum ditemukan</h3>
+            <p>
+                {% if keyword %}
+                    Coba gunakan kata kunci yang berbeda.
+                {% else %}
+                    Yuk, mulai tambahkan koleksi buku pertamamu!
+                {% endif %}
+            </p>
+
+            <a href="{{ url_for('add') }}" class="btn primary">
+                Tambah Buku
+            </a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+
+    <footer>
+        <p>© 2026 Book Library | Flask & SQLite</p>
+    </footer>
+
+</div>
+
+</body>
+</html>
